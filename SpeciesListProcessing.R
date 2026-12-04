@@ -11,7 +11,6 @@ library(tibble)
 #################
 # 1. FILE PATHS AND OUTPUT SHEET NAMES
 # This R project must be in the same folder location as the QA species data first!
-# I am testing out a new PR
 #################
 
 input_path <- "QA 2026 Species data.xlsx" # Edit the year/file name accordingly
@@ -87,25 +86,25 @@ standardise_species_name <- function(value) {
   value <- as.character(value)
   value[is.na(value)] <- NA_character_ #ensure species data is character strings
   
-# Standardise casing
+  # Standardise casing
   value <- str_trim(value)
   value <- str_to_lower(value)
   
-# Standardise apostrophes
+  # Standardise apostrophes
   value <- str_replace_all(value, "\u2019", "'")
   
-# Standardise hyphens
+  # Standardise hyphens
   value <- str_replace_all(value, "[\u2013\u2014]", "-")
   value <- str_replace_all(value, "-", "")
   
-# Replace multiple spaces with one
+  # Replace multiple spaces with one
   value <- str_squish(value)
   
-# Standardise spacing around brackets
+  # Standardise spacing around brackets
   value <- str_replace_all(value, "\\s*\\(\\s*", " (")
   value <- str_replace_all(value, "\\s*\\)\\s*", ")")
   
-# Remove blank and <null> names
+  # Remove blank and <null> names
   value[value == ""] <- NA_character_
   value[value == "<null>"] <- NA_character_
   
@@ -216,7 +215,7 @@ find_column <- function(
     normalised_available_names
   )
   
-# Validation check to make sure expected columns are present
+  # Validation check to make sure expected columns are present
   if (is.na(match_position)) {
     
     if (required) {
@@ -290,7 +289,7 @@ detect_cover_format <- function(values, sheet_name) {
     return("whole")
   }
   
-
+  
   
   # If the only values are 0 and/or 1, treat them as whole percentages.
   # Under this dataset convention, 1 means 1%, not 100%.
@@ -556,29 +555,29 @@ load_source <- function(
       as.numeric(raw_cover)
     )
     
-#################
-# CHECK FOR INVALID COVER VALUES
-# this finds values that were not recognised as missing, but still
-# couldn't be converted to numbers. e.g., saying 'approximately 5', '?', etc.
-#################
+    #################
+    # CHECK FOR INVALID COVER VALUES
+    # this finds values that were not recognised as missing, but still
+    # couldn't be converted to numbers. e.g., saying 'approximately 5', '?', etc.
+    #################
     
-invalid_cover <- !is.na(raw_cover) &
-  is.na(output$cover_pct)
+    invalid_cover <- !is.na(raw_cover) &
+      is.na(output$cover_pct)
     
-if (any(invalid_cover)) {
+    if (any(invalid_cover)) {
       
-# Warn user, but continue and treat invalid cover as NA
-warning(
-  paste(
-   sum(invalid_cover),
-   "non-numeric cover values found in:",
-    sheet_name
-  )
-)
+      # Warn user, but continue and treat invalid cover as NA
+      warning(
+        paste(
+          sum(invalid_cover),
+          "non-numeric cover values found in:",
+          sheet_name
+        )
+      )
       
-# Save details of the affected records for the Excel report
-invalid_cover_records[[length(invalid_cover_records) + 1]] <<-
-    tibble(
+      # Save details of the affected records for the Excel report
+      invalid_cover_records[[length(invalid_cover_records) + 1]] <<-
+        tibble(
           source_sheet = sheet_name,
           species_type = species_type,
           plot_reference = output$plot_reference[invalid_cover],
@@ -629,9 +628,9 @@ invalid_cover_records[[length(invalid_cover_records) + 1]] <<-
   }
   
   
-#################
-# CHECK FOR UNEXPECTED SOURCE LABELS
-#################
+  #################
+  # CHECK FOR UNEXPECTED SOURCE LABELS
+  #################
   
   unexpected_sources <- unique(
     output$source[
@@ -1840,13 +1839,13 @@ not_applicable_cover_style <- createStyle(
 
 if (nrow(combined) > 0) {
   
-# OS record exists but cover is not collected for this species type
+  # OS record exists but cover is not collected for this species type
   os_not_applicable_rows <- which(
     !is.na(combined$os_record_count) &
       !combined$os_cover_applicable
   ) + 1
   
-# QA record exists but cover is not collected for this species type
+  # QA record exists but cover is not collected for this species type
   qa_not_applicable_rows <- which(
     !is.na(combined$qa_record_count) &
       !combined$qa_cover_applicable
